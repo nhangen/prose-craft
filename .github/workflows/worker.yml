@@ -27,6 +27,8 @@ jobs:
       - name: Install Worker dependencies
         working-directory: worker
         run: npm ci
+      - name: Run filter tests (the Worker bundles site/prose-filter.js)
+        run: python3 -m unittest tests.test_filter
       - name: Run Worker tests
         run: python3 -m unittest tests.test_worker
       - name: Run live-API tests (filter port may have changed)
