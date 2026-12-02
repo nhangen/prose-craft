@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Tooling: add `worker.yml` workflow that redeploys the Cloudflare Worker on `main` when `worker/**`, `site/prose-filter.js`, or `skills/prose-craft/SKILL.md` change (#45).
+- Tooling: add an artifact drift check that fails when the claude.ai artifact's inlined filter or skill text diverges from `site/prose-filter.js` and `SKILL.md` (#45).
+
 ## 0.1.4
 
 - Filter: flag non-question `what`/`whatever` openers, exempting direct questions and exclamations (#39).
