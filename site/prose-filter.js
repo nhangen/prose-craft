@@ -11,6 +11,7 @@ const ProseFilter = (() => {
     "unless", "whenever",
   ]);
   const CLAUSE_OPENERS = new Set(["where", "wherever"]);
+  const WH_OPENERS = new Set(["what", "whatever"]);
   const CONJUNCTIVE = new Set(["furthermore", "additionally", "moreover", "however", "therefore", "thus", "also",
     "instead", "then", "still", "finally", "meanwhile", "similarly", "likewise", "nevertheless", "nonetheless"]);
   const NOT_PARTICIPLES = new Set(["nothing", "something", "anything", "everything", "morning", "evening", "king",
@@ -19,11 +20,13 @@ const ProseFilter = (() => {
 
   const RULES = "1. No em dash and no spaced hyphen as punctuation. Use a period, comma, colon or parentheses.\n" +
     "2. No sentence opens with an adverbial (a prepositional phrase, an infinitive purpose phrase, a Because, When or If " +
-    "clause, a participial phrase, or an -ly adverb). Move the phrase after the verb. Furthermore, Additionally, " +
-    "Moreover, However, Therefore, Thus, Also, Then, Still, Finally, Meanwhile are fine.";
+    "clause, a participial phrase, an -ly adverb, or a non-question What/Whatever opener). Move the phrase after the verb. " +
+    "Furthermore, Additionally, Moreover, However, Therefore, Thus, Also, Then, Still, Finally, Meanwhile are fine.";
 
   const cut = (s, n) => Array.from(s).slice(0, n).join("");
   const words = (s) => s.match(/[A-Za-z][A-Za-z'’-]*/g) || [];
+
+  const isQuestion = (sentence) => sentence.trimEnd().replace(/["'”’)]+$/, "").endsWith("?");
 
   function isAdverbialOpener(sentence) {
     const ws = words(sentence);
@@ -32,6 +35,7 @@ const ProseFilter = (() => {
     if (first === "instead") return ws.length > 1 && ws[1].toLowerCase() === "of";
     if (CONJUNCTIVE.has(first)) return false;
     if (OPENER_PREPS.has(first)) return true;
+    if (WH_OPENERS.has(first)) return !isQuestion(sentence);
     const lead = sentence.slice(0, sentence.indexOf(ws[Math.min(ws.length - 1, 9)]));
     if (CLAUSE_OPENERS.has(first)) return sentence.includes(",");
     if (first.endsWith("ly") && first.length > 3) return sentence.trimStart().toLowerCase().startsWith(first + ",");

@@ -27,11 +27,16 @@ OPENER_PREPS = {
     "unless", "whenever",
 }
 CLAUSE_OPENERS = {"where", "wherever"}
+WH_OPENERS = {"what", "whatever"}
 NOT_PARTICIPLES = {"nothing", "something", "anything", "everything", "morning", "evening", "king", "thing",
                    "ring", "spring", "string", "wing", "ceiling", "building", "meaning", "feeling", "ending",
                    "marketing", "engineering", "accounting", "advertising", "publishing", "programming"}
 CONJUNCTIVE = {"furthermore", "additionally", "moreover", "however", "therefore", "thus", "also", "instead",
                "then", "still", "finally", "meanwhile", "similarly", "likewise", "nevertheless", "nonetheless"}
+
+
+def _is_question(sentence):
+    return sentence.rstrip().rstrip("\"'”’)").endswith("?")
 
 
 def is_adverbial_opener(sentence):
@@ -45,6 +50,8 @@ def is_adverbial_opener(sentence):
         return False
     if first in OPENER_PREPS:
         return True
+    if first in WH_OPENERS:
+        return not _is_question(sentence)
     lead = sentence[: sentence.find(ws[min(len(ws) - 1, 9)])]
     if first in CLAUSE_OPENERS:
         return "," in sentence

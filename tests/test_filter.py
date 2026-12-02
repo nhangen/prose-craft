@@ -55,6 +55,28 @@ class Check(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("sentence opens with an adverbial", r.stdout)
 
+    def test_declarative_what_and_whatever_openers_are_reported(self):
+        for text in ("What matters most is latency.\n",
+                     "What evidence we have points to a memory leak.\n",
+                     "Whatever you write goes straight to the log.\n"):
+            r = run(["check", "-"], text)
+            self.assertEqual(r.returncode, 1, text)
+            self.assertIn("sentence opens with an adverbial", r.stdout)
+
+    def test_question_starting_with_what_is_not_reported(self):
+        for text in ("What caused the regression?\n",
+                     "What did the benchmark show?\n",
+                     '"What caused the regression?"\n',
+                     "Whatever happened?\n"):
+            self.assertEqual(run(["check", "-"], text).returncode, 0, text)
+
+    @unittest.skipUnless(shutil.which("node"), "node is required for the browser checker")
+    def test_browser_matches_what_opener_rules(self):
+        draft = "What caused the regression?\nWhat matters most is latency.\nWhatever you write goes to the log."
+        script = "console.log(JSON.stringify(require('./site/prose-filter.js').check(process.argv[1])))"
+        result = subprocess.check_output(["node", "-e", script, draft], cwd=Path(__file__).resolve().parents[1])
+        self.assertEqual([row[:2] for row in json.loads(result)], [[2, "opener"], [3, "opener"]])
+
     def test_fenced_and_inline_code_are_skipped(self):
         self.assertEqual(run(["check", "-"], "Use `a — b` here.\n\n```\nIn code — ignored\n```\n").returncode, 0)
 
