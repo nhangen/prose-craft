@@ -46,19 +46,33 @@ function allowedOrigin(request, env) {
   return allowed.includes(origin) ? origin : null;
 }
 
-async function verifyTurnstile(token, ip, env, fetchImpl) {
+// Resolves to "ok", "failed" (the visitor's token is bad) or "unavailable"
+// (siteverify or our secret is broken, which a reload will not fix).
+async function verifyTurnstile(token, ip, env, fetchImpl, origin) {
   const form = new FormData();
   form.append("secret", env.TURNSTILE_SECRET);
   form.append("response", token);
   if (ip) form.append("remoteip", ip);
+  let data;
   try {
     const res = await fetchImpl(SITEVERIFY, { method: "POST", body: form });
-    if (!res.ok) return false;
-    const data = await res.json();
-    return data && data.success === true;
+    if (!res.ok) {
+      console.error("siteverify http", res.status);
+      return "unavailable";
+    }
+    data = await res.json();
   } catch (e) {
-    return false;
+    console.error("siteverify unreachable", e && e.message);
+    return "unavailable";
   }
+  const codes = (data && data["error-codes"]) || [];
+  if (codes.some((c) => c.startsWith("missing-input-secret") || c.startsWith("invalid-input-secret"))) {
+    console.error("siteverify rejected the secret", codes.join(","));
+    return "unavailable";
+  }
+  if (!data || data.success !== true) return "failed";
+  if (data.action !== "craft" || data.hostname !== new URL(origin).hostname) return "failed";
+  return "ok";
 }
 
 // complete(prompt) resolves to { text, stop } or throws { code }.
@@ -98,10 +112,15 @@ export async function handle(request, env, deps) {
   if (!env.ANTHROPIC_API_KEY || !env.TURNSTILE_SECRET) return json(503, { code: "not_configured" }, origin);
 
   const ip = request.headers.get("CF-Connecting-IP") || "";
-  if (env.CRAFT_LIMIT) {
-    const { success } = await env.CRAFT_LIMIT.limit({ key: ip || "unknown" });
-    if (!success) return json(429, { code: "rate_limited" }, origin);
+  if (!env.CRAFT_LIMIT) return json(503, { code: "not_configured" }, origin);
+  let allowed;
+  try {
+    ({ success: allowed } = await env.CRAFT_LIMIT.limit({ key: ip || "unknown" }));
+  } catch (e) {
+    console.error("rate limiter failed", e && e.message);
+    return json(503, { code: "service_busy" }, origin);
   }
+  if (!allowed) return json(429, { code: "rate_limited" }, origin);
 
   let body;
   try { body = await request.json(); } catch (e) { return json(400, { code: "bad_request" }, origin); }
@@ -109,14 +128,17 @@ export async function handle(request, env, deps) {
   if (!text) return json(400, { code: "empty_text" }, origin);
   if (text.length > MAX_CHARS) return json(413, { code: "prompt_too_large" }, origin);
   if (!body.token || typeof body.token !== "string") return json(403, { code: "challenge_required" }, origin);
-  if (!(await verifyTurnstile(body.token, ip, env, fetchImpl))) return json(403, { code: "challenge_failed" }, origin);
+  const challenge = await verifyTurnstile(body.token, ip, env, fetchImpl, origin);
+  if (challenge === "unavailable") return json(503, { code: "challenge_unavailable" }, origin);
+  if (challenge !== "ok") return json(403, { code: "challenge_failed" }, origin);
 
   try {
     const result = await runCraft(text, body.minimal === true, deps.skill, deps.complete);
     return json(200, result, origin);
   } catch (e) {
     const code = e && typeof e.code === "string" ? e.code : "upstream_error";
-    const status = code === "rate_limited" ? 429 : code === "refused" ? 422 : 502;
+    if (code === "upstream_error") console.error("craft failed", (e && (e.detail || e.message)) || "no detail");
+    const status = code === "service_busy" ? 503 : code === "refused" ? 422 : 502;
     return json(status, { code }, origin);
   }
 }

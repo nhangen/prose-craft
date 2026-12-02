@@ -15,8 +15,9 @@ function completer(apiKey) {
         messages: [{ role: "user", content: prompt }],
       });
     } catch (e) {
-      if (e instanceof Anthropic.RateLimitError) throw { code: "rate_limited" };
-      throw { code: "upstream_error" };
+      // Anthropic's 429 and 529 are account-wide, not this visitor's fault.
+      const busy = e instanceof Anthropic.RateLimitError || e.status === 529;
+      throw { code: busy ? "service_busy" : "upstream_error", detail: `${e.status || ""} ${(e.error && e.error.error && e.error.error.type) || e.name}` };
     }
     if (msg.stop_reason === "refusal") throw { code: "refused" };
     const text = msg.content.filter((b) => b.type === "text").map((b) => b.text).join("");

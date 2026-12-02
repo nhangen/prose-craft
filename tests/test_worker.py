@@ -63,6 +63,33 @@ class TestWorkerGates(unittest.TestCase):
         self.assertEqual((r["status"], r["body"]["code"]), (429, "rate_limited"))
         self.assertEqual(r["modelCalls"], 0)
 
+    def test_rate_limit_is_keyed_on_the_visitor_ip(self):
+        r = craft(ip="203.0.113.7", replies=[{"text": CLEAN}])
+        self.assertEqual(r["limitKeys"], ["203.0.113.7"])
+
+    def test_missing_rate_limiter_fails_closed(self):
+        r = craft(noLimiter=True, replies=[{"text": CLEAN}])
+        self.assertEqual((r["status"], r["body"]["code"]), (503, "not_configured"))
+        self.assertEqual(r["modelCalls"], 0)
+
+    def test_limiter_error_keeps_cors_and_stops_the_run(self):
+        r = craft(limiterThrows=True, replies=[{"text": CLEAN}])
+        self.assertEqual((r["status"], r["body"]["code"]), (503, "service_busy"))
+        self.assertEqual(r["acao"], "https://prosecraft.dev")
+        self.assertEqual(r["modelCalls"], 0)
+
+    def test_siteverify_outage_is_not_blamed_on_the_visitor(self):
+        for mode in ("throw", "500", "bad-secret"):
+            r = craft(siteverify=mode, replies=[{"text": CLEAN}])
+            self.assertEqual((r["status"], r["body"]["code"]), (503, "challenge_unavailable"), mode)
+            self.assertEqual(r["modelCalls"], 0, mode)
+
+    def test_token_for_another_action_or_host_is_refused(self):
+        for extra in ({"svAction": "login"}, {"svHostname": "evil.example"}):
+            r = craft(replies=[{"text": CLEAN}], **extra)
+            self.assertEqual((r["status"], r["body"]["code"]), (403, "challenge_failed"), extra)
+            self.assertEqual(r["modelCalls"], 0, extra)
+
     def test_missing_secrets_fail_closed(self):
         for flag in ("noKey", "noSecret"):
             r = craft(replies=[{"text": CLEAN}], **{flag: True})
@@ -95,10 +122,14 @@ class TestWorkerCraft(unittest.TestCase):
         self.assertEqual(r["body"]["text"], CLEAN)
         self.assertEqual(r["body"]["left"], 0)
         self.assertEqual([x["after"] for x in r["body"]["rounds"]], [1, 0])
+        self.assertIn("VIOLATIONS", r["prompts"][1])
+        self.assertNotIn("Write the shape you want.", r["prompts"][1])
 
     def test_stops_after_three_rounds(self):
         r = craft(replies=[{"text": DIRTY}] * 4)
+        self.assertEqual(r["status"], 200)
         self.assertEqual(r["modelCalls"], 3)
+        self.assertEqual([x["round"] for x in r["body"]["rounds"]], [1, 2, 3])
         self.assertEqual(r["body"]["left"], 1)
 
     def test_minimal_mode_skips_the_model_for_clean_text(self):
@@ -116,6 +147,12 @@ class TestWorkerCraft(unittest.TestCase):
         self.assertEqual((r["status"], r["body"]["code"]), (422, "refused"))
         r = craft(replies=[{"text": "   "}])
         self.assertEqual((r["status"], r["body"]["code"]), (502, "empty_completion"))
+
+    def test_upstream_errors_map_to_distinct_statuses(self):
+        r = craft(replies=[{"throw": "service_busy"}])
+        self.assertEqual((r["status"], r["body"]["code"]), (503, "service_busy"))
+        r = craft(replies=[{"throw": None}])
+        self.assertEqual((r["status"], r["body"]["code"]), (502, "upstream_error"))
 
     def test_code_fence_around_the_answer_is_removed(self):
         r = craft(replies=[{"text": "```\n" + CLEAN + "\n```"}])
