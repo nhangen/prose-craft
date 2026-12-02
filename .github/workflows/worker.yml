@@ -4,14 +4,16 @@ on:
   push:
     branches: [main]
     paths: [worker/**, site/prose-filter.js, skills/prose-craft/SKILL.md, .github/workflows/worker.yml]
+  pull_request:
+    paths: [worker/**, site/prose-filter.js, skills/prose-craft/SKILL.md, .github/workflows/worker.yml]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: worker-deploy
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('worker-pr-{0}', github.ref) || 'worker-deploy' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
@@ -23,7 +25,7 @@ jobs:
           python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
       - name: Install Worker dependencies
         working-directory: worker
         run: npm ci
@@ -45,12 +47,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
       - name: Install Worker dependencies
         working-directory: worker
         run: npm ci
       - name: Deploy to Cloudflare
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3.15.0
         with:
           workingDirectory: worker
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
