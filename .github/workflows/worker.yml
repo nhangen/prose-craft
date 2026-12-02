@@ -4,14 +4,16 @@ on:
   push:
     branches: [main]
     paths: [worker/**, site/prose-filter.js, skills/prose-craft/SKILL.md, .github/workflows/worker.yml]
+  pull_request:
+    paths: [worker/**, site/prose-filter.js, skills/prose-craft/SKILL.md, .github/workflows/worker.yml]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: worker-deploy
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('worker-pr-{0}', github.ref) || 'worker-deploy' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
