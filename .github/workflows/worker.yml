@@ -1,0 +1,57 @@
+name: Deploy Worker
+
+on:
+  push:
+    branches: [main]
+    paths: [worker/**, site/prose-filter.js, skills/prose-craft/SKILL.md, .github/workflows/worker.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker-deploy
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Worker dependencies
+        working-directory: worker
+        run: npm ci
+      - name: Build the Worker bundle (catches entry-point and import breaks)
+        working-directory: worker
+        run: npx wrangler deploy --dry-run --outdir .wrangler/dist
+      - name: Run filter tests (the Worker bundles site/prose-filter.js)
+        run: python3 -m unittest tests.test_filter
+      - name: Run Worker tests
+        run: python3 -m unittest tests.test_worker
+      - name: Run live-API tests (filter port may have changed)
+        run: python3 -m unittest tests.test_site_live_api
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Worker dependencies
+        working-directory: worker
+        run: npm ci
+      - name: Deploy to Cloudflare
+        uses: cloudflare/wrangler-action@v3
+        with:
+          workingDirectory: worker
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
