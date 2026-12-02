@@ -19,7 +19,7 @@ class TestReleaseVersionParity(unittest.TestCase):
     def test_latest_changelog_release_matches_manifest(self):
         changelog = (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
         headings = [h.strip() for h in re.findall(r"^## (.+)$", changelog, re.MULTILINE)]
-        releases = [h for h in headings if h != "Unreleased"]
+        releases = [h for h in headings if not h.lstrip("[").startswith("Unreleased")]
         self.assertTrue(releases, "CHANGELOG.md has no release heading")
         self.assertEqual(releases[0], self.version)
 
