@@ -6,7 +6,7 @@
 - Site: add prosecraft.dev/live, a public demo of the craft loop for visitors who cannot use the Claude artifact (#38).
 - Tooling: add `worker/`, the Cloudflare Worker behind the live demo (#38).
 - Site: expand the single Marketing habit card into three grouped categories (Marketing, Content, Structure) with click-to-flip example pairs on the back of every habit card (#28).
-- Site: open external links in a new tab with `rel=noopener`, hide the back face of flipped habit cards from assistive technology, clarify the Details card example, and replace the footer Source link with a GitHub Follow button (#28 to #34).
+- Site: open external links in a new tab with `rel=noopener`, hide the back face of flipped habit cards from assistive technology, clarify the Details card example, and relabel the footer Source link as Follow (#28 to #34).
 - Tooling: wait for the Pages artifact to register before deploying (#35), and route CI jobs to the self-hosted runner.
 - Tooling: add a test that keeps the plugin manifest, site footer and latest changelog heading on the same version.
 
