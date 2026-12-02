@@ -27,6 +27,9 @@ jobs:
       - name: Install Worker dependencies
         working-directory: worker
         run: npm ci
+      - name: Build the Worker bundle (catches entry-point and import breaks)
+        working-directory: worker
+        run: npx wrangler deploy --dry-run --outdir dist
       - name: Run filter tests (the Worker bundles site/prose-filter.js)
         run: python3 -m unittest tests.test_filter
       - name: Run Worker tests
