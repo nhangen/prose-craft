@@ -77,7 +77,7 @@ An open-weights model fine-tuned against em dashes cut its dash rate from 80% to
 
 The page sends the text to a Cloudflare Worker in `worker/`. The Worker builds the prompt from `skills/prose-craft/SKILL.md`, calls Claude Haiku 5.5 with a key from a dedicated Anthropic workspace, and runs the filter between rounds. It accepts requests only from `https://prosecraft.dev`, needs a Cloudflare Turnstile token for every run, allows five runs a minute per IP and caps input at 20,000 characters. The workspace's monthly spend limit is the final backstop.
 
-The `Deploy Worker` workflow (`.github/workflows/worker.yml`) redeploys the Worker when a push to `main` changes `worker/`, `site/prose-filter.js` or `skills/prose-craft/SKILL.md`. It builds the bundle and runs the filter, Worker and live-API tests first, and a failure stops the deploy. It needs a Cloudflare API token scoped to Workers Scripts: Edit, saved as the `CLOUDFLARE_API_TOKEN` repository secret, and the account ID saved as the `CLOUDFLARE_ACCOUNT_ID` repository variable.
+The `Deploy Worker` workflow (`.github/workflows/worker.yml`) redeploys the Worker when a push to `main` changes `worker/`, `site/prose-filter.js`, `skills/prose-craft/SKILL.md` or the workflow itself, and on a manual run from `main`. It builds the bundle and runs the filter, Worker and live-API tests first, and a failure stops the deploy. It needs a Cloudflare API token scoped to Workers Scripts: Edit, saved as the `CLOUDFLARE_API_TOKEN` repository secret, and the account ID saved as the `CLOUDFLARE_ACCOUNT_ID` repository variable.
 
 For the first deploy, or to deploy by hand, run these from `worker/` after `npm install`:
 
