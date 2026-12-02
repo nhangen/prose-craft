@@ -97,7 +97,8 @@ def classify_opener(s):
     """Classify the opening syntax of a sentence or headline.
 
     Returns one of:
-      'adverbial': starts with preposition, adverbial clause, -ly adverb, or participle
+      'adverbial': starts with preposition, adverbial clause, -ly adverb, participle, or a
+                   non-question What/Whatever
       'imperative': starts with an action verb (implied 2nd person subject)
       'subject_first': starts with an overt subject pronoun, determiner, or named entity
       'noun_fragment': bare noun phrase of six words or fewer without a finite verb
