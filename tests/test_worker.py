@@ -79,7 +79,7 @@ class TestWorkerGates(unittest.TestCase):
         self.assertEqual(r["modelCalls"], 0)
 
     def test_siteverify_outage_is_not_blamed_on_the_visitor(self):
-        for mode in ("throw", "500", "bad-secret"):
+        for mode in ("throw", "500", "bad-secret", "internal"):
             r = craft(siteverify=mode, replies=[{"text": CLEAN}])
             self.assertEqual((r["status"], r["body"]["code"]), (503, "challenge_unavailable"), mode)
             self.assertEqual(r["modelCalls"], 0, mode)

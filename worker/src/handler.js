@@ -65,9 +65,9 @@ async function verifyTurnstile(token, ip, env, fetchImpl, origin) {
     console.error("siteverify unreachable", e && e.message);
     return "unavailable";
   }
-  const codes = (data && data["error-codes"]) || [];
-  if (codes.some((c) => c.startsWith("missing-input-secret") || c.startsWith("invalid-input-secret"))) {
-    console.error("siteverify rejected the secret", codes.join(","));
+  const codes = data && Array.isArray(data["error-codes"]) ? data["error-codes"] : [];
+  if (codes.some((c) => /^(missing-input-secret|invalid-input-secret|internal-error)/.test(String(c)))) {
+    console.error("siteverify could not check the token", codes.join(","));
     return "unavailable";
   }
   if (!data || data.success !== true) return "failed";
@@ -137,7 +137,7 @@ export async function handle(request, env, deps) {
     return json(200, result, origin);
   } catch (e) {
     const code = e && typeof e.code === "string" ? e.code : "upstream_error";
-    if (code === "upstream_error") console.error("craft failed", (e && (e.detail || e.message)) || "no detail");
+    console.error("craft failed", code, (e && (e.detail || e.message)) || "");
     const status = code === "service_busy" ? 503 : code === "refused" ? 422 : 502;
     return json(status, { code }, origin);
   }

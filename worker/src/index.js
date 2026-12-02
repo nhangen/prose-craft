@@ -5,7 +5,7 @@ import { handle, skillBody, MODEL } from "./handler.js";
 const SKILL = skillBody(skillMarkdown);
 
 function completer(apiKey) {
-  const client = new Anthropic({ apiKey, maxRetries: 1, timeout: 120000 });
+  const client = new Anthropic({ apiKey, maxRetries: 0, timeout: 120000 });
   return async (prompt) => {
     let msg;
     try {

@@ -30,6 +30,7 @@ const deps = {
     const sv = spec.siteverify || "normal";
     if (sv === "throw") throw new Error("network");
     if (sv === "500") return new Response("<html>oops</html>", { status: 500 });
+    if (sv === "internal") return new Response(JSON.stringify({ success: false, "error-codes": ["internal-error"] }), { status: 200 });
     if (sv === "bad-secret") return new Response(JSON.stringify({ success: false, "error-codes": ["invalid-input-secret"] }), { status: 200 });
     const ok = token === "good-token";
     const result = { success: ok, action: spec.svAction || "craft", hostname: spec.svHostname || "prosecraft.dev" };

@@ -85,7 +85,7 @@ npx wrangler secret put ANTHROPIC_API_KEY
 npx wrangler secret put TURNSTILE_SECRET
 ```
 
-The Worker answers `not_configured` without both secrets, and the page reports that crafting is off.
+The Worker answers `not_configured` without both secrets or its rate-limit binding, and the page reports that crafting is off.
 
 Set the workspace spend limit before you share the page. It is the only hard cap on spend: the origin check stops browsers but not scripts, and the per-IP limit is counted per Cloudflare location.
 
