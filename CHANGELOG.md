@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Tooling: add `worker.yml` workflow that redeploys the Cloudflare Worker on `main` when `worker/**`, `site/prose-filter.js`, or `skills/prose-craft/SKILL.md` change (#45).
+- Tooling: add `worker.yml` workflow that redeploys the Cloudflare Worker on `main` when `worker/**`, `site/prose-filter.js`, or `skills/prose-craft/SKILL.md` change, after the bundle builds and the filter, Worker and live-API tests pass. A manual run deploys only from `main` (#45).
 
 ## 0.1.4
 
