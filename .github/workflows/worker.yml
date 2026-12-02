@@ -44,8 +44,8 @@ jobs:
         working-directory: worker
         run: npm ci
       - name: Deploy to Cloudflare
-        working-directory: worker
         uses: cloudflare/wrangler-action@v3
         with:
+          workingDirectory: worker
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
