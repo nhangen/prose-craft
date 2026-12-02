@@ -36,7 +36,7 @@ CONJUNCTIVE = {"furthermore", "additionally", "moreover", "however", "therefore"
 
 
 def _is_question_or_exclamation(sentence):
-    return bool(re.search(r"[?!](?:[\"'”’)]|\s*$)", sentence))
+    return bool(re.search(r"[?!][\"'”’)]*\s*$|^\s*[\"'“‘(][^\"”)]*[?!][\"'”’)]", sentence))
 
 
 def is_adverbial_opener(sentence):

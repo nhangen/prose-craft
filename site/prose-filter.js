@@ -27,7 +27,7 @@ const ProseFilter = (() => {
   const cut = (s, n) => Array.from(s).slice(0, n).join("");
   const words = (s) => s.match(/[A-Za-z][A-Za-z'’-]*/g) || [];
 
-  const isQuestionOrExclamation = (sentence) => /[?!](?:["'”’)]|\s*$)/.test(sentence);
+  const isQuestionOrExclamation = (sentence) => /[?!]["'”’)]*\s*$|^\s*["'“‘(][^"”)]*[?!]["'”’)]/.test(sentence);
 
   function isAdverbialOpener(sentence) {
     const ws = words(sentence);
