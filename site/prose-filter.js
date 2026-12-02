@@ -26,7 +26,7 @@ const ProseFilter = (() => {
   const cut = (s, n) => Array.from(s).slice(0, n).join("");
   const words = (s) => s.match(/[A-Za-z][A-Za-z'’-]*/g) || [];
 
-  const isQuestion = (sentence) => sentence.trimEnd().replace(/["'”’)]+$/, "").endsWith("?");
+  const isQuestionOrExclamation = (sentence) => /[?!](?:["'”’)]|\s*$)/.test(sentence);
 
   function isAdverbialOpener(sentence) {
     const ws = words(sentence);
@@ -35,7 +35,7 @@ const ProseFilter = (() => {
     if (first === "instead") return ws.length > 1 && ws[1].toLowerCase() === "of";
     if (CONJUNCTIVE.has(first)) return false;
     if (OPENER_PREPS.has(first)) return true;
-    if (WH_OPENERS.has(first)) return !isQuestion(sentence);
+    if (WH_OPENERS.has(first.split(/['’]/)[0])) return !isQuestionOrExclamation(sentence);
     const lead = sentence.slice(0, sentence.indexOf(ws[Math.min(ws.length - 1, 9)]));
     if (CLAUSE_OPENERS.has(first)) return sentence.includes(",");
     if (first.endsWith("ly") && first.length > 3) return sentence.trimStart().toLowerCase().startsWith(first + ",");

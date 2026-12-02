@@ -70,12 +70,30 @@ class Check(unittest.TestCase):
                      "Whatever happened?\n"):
             self.assertEqual(run(["check", "-"], text).returncode, 0, text)
 
+    def test_contracted_what_openers_are_reported(self):
+        for text in ("What's left is noise.\n", "Whatever's left goes to the log.\n", "What’s left is noise.\n"):
+            self.assertEqual(run(["check", "-"], text).returncode, 1, text)
+
+    def test_exclamations_starting_with_what_are_not_reported(self):
+        for text in ("What a day!\n", "What is it?!\n", '"What a mess!"\n'):
+            self.assertEqual(run(["check", "-"], text).returncode, 0, text)
+
+    def test_quoted_question_before_a_dialogue_tag_is_not_reported(self):
+        self.assertEqual(run(["check", "-"], '"What now?" she asked.\n').returncode, 0)
+        self.assertEqual(run(["check", "-"], '"What matters is latency," she said.\n').returncode, 1)
+
+    def test_bare_whatever_fragment_is_reported(self):
+        self.assertEqual(run(["check", "-"], "Whatever.\n").returncode, 1)
+
     @unittest.skipUnless(shutil.which("node"), "node is required for the browser checker")
     def test_browser_matches_what_opener_rules(self):
-        draft = "What caused the regression?\nWhat matters most is latency.\nWhatever you write goes to the log."
+        draft = ("What caused the regression?\nWhat matters most is latency.\nWhatever you write goes to the log.\n"
+                 '"What caused the regression?"\nWhat\'s left is noise.\nWhat a day!\nWhat is it?!\n'
+                 '"What now?" she asked.\n"What matters is latency," she said.')
         script = "console.log(JSON.stringify(require('./site/prose-filter.js').check(process.argv[1])))"
         result = subprocess.check_output(["node", "-e", script, draft], cwd=Path(__file__).resolve().parents[1])
-        self.assertEqual([row[:2] for row in json.loads(result)], [[2, "opener"], [3, "opener"]])
+        self.assertEqual([row[:2] for row in json.loads(result)],
+                         [[2, "opener"], [3, "opener"], [5, "opener"], [9, "opener"]])
 
     def test_fenced_and_inline_code_are_skipped(self):
         self.assertEqual(run(["check", "-"], "Use `a — b` here.\n\n```\nIn code — ignored\n```\n").returncode, 0)

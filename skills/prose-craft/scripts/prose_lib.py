@@ -35,8 +35,8 @@ CONJUNCTIVE = {"furthermore", "additionally", "moreover", "however", "therefore"
                "then", "still", "finally", "meanwhile", "similarly", "likewise", "nevertheless", "nonetheless"}
 
 
-def _is_question(sentence):
-    return sentence.rstrip().rstrip("\"'”’)").endswith("?")
+def _is_question_or_exclamation(sentence):
+    return bool(re.search(r"[?!](?:[\"'”’)]|\s*$)", sentence))
 
 
 def is_adverbial_opener(sentence):
@@ -50,8 +50,8 @@ def is_adverbial_opener(sentence):
         return False
     if first in OPENER_PREPS:
         return True
-    if first in WH_OPENERS:
-        return not _is_question(sentence)
+    if re.split(r"['’]", first)[0] in WH_OPENERS:
+        return not _is_question_or_exclamation(sentence)
     lead = sentence[: sentence.find(ws[min(len(ws) - 1, 9)])]
     if first in CLAUSE_OPENERS:
         return "," in sentence
