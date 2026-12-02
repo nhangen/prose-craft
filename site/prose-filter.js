@@ -20,7 +20,8 @@ const ProseFilter = (() => {
 
   const RULES = "1. No em dash and no spaced hyphen as punctuation. Use a period, comma, colon or parentheses.\n" +
     "2. No sentence opens with an adverbial (a prepositional phrase, an infinitive purpose phrase, a Because, When or If " +
-    "clause, a participial phrase, an -ly adverb, or a non-question What/Whatever opener). Move the phrase after the verb. " +
+    "clause, a participial phrase, an -ly adverb, or a What/Whatever opener that is not a question or exclamation). " +
+    "Move the phrase after the verb; for What/Whatever, lead with the real subject. " +
     "Furthermore, Additionally, Moreover, However, Therefore, Thus, Also, Then, Still, Finally, Meanwhile are fine.";
 
   const cut = (s, n) => Array.from(s).slice(0, n).join("");
