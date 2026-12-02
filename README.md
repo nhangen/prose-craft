@@ -63,7 +63,7 @@ python3 skills/prose-craft/scripts/prose-filter.py run --agent "ollama run MODEL
 ## What the filter checks
 
 1. No em dash and no spaced hyphen used as punctuation. An en dash inside a number range is fine.
-2. No sentence opens with an adverbial: a prepositional phrase, an infinitive purpose phrase, a Because, When or If clause, a participial phrase or an -ly adverb. Transitions such as Furthermore, However and Therefore are fine.
+2. No sentence opens with an adverbial: a prepositional phrase, an infinitive purpose phrase, a Because, When or If clause, a participial phrase, an -ly adverb, or a What/Whatever opener that is not a question or exclamation. Transitions such as Furthermore, However and Therefore are fine.
 
 It does not check grammar, fragments, run-ons, structure or voice. Those live in the skill as guidance, and nothing verifies them.
 
