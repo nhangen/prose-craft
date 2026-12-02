@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Tooling: run the Worker deploy workflow on Node 22, which the pinned wrangler 4.170.0 requires; on Node 20 the bundle build failed and blocked every deploy.
 - Tooling: add `worker.yml` workflow that redeploys the Cloudflare Worker on `main` when `worker/**`, `site/prose-filter.js`, or `skills/prose-craft/SKILL.md` change, after the bundle builds and the filter, Worker and live-API tests pass. A manual run deploys only from `main` (#45).
 
 ## 0.1.4
