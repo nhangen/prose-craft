@@ -80,6 +80,11 @@
 
   const ERRORS = {
     rate_limited: "Too many runs from your connection. Wait a minute, then try again.",
+    service_busy: "Claude is busy right now. Try again in a minute.",
+    challenge_unavailable: "The bot check could not be verified right now. Try again in a minute.",
+    upstream_error: "Claude could not finish this run. Try again.",
+    bad_request: "The crafting server could not read that request. Reload the page and try again.",
+    forbidden_origin: "Crafting works only from prosecraft.dev.",
     prompt_too_large: "That text is too long. Paste a shorter piece.",
     empty_text: "Paste some text first.",
     challenge_failed: "The bot check did not pass. Reload the page and try again.",
@@ -149,7 +154,9 @@
     chip($("outChip"), [], "Working");
     rounds.innerHTML = '<span class="dot"></span>';
     setRunning(true);
-    addLog("Crafting with the full skill, then checking. This takes a few seconds per round.");
+    addLog(minimal.checked
+      ? "Claude fixes only the flagged sentences, then the filter checks them. Each round takes a few seconds."
+      : "Claude crafts the text with the full skill, then the filter checks it. Each round takes a few seconds.");
     try {
       const token = await challengeToken();
       let res;

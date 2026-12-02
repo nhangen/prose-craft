@@ -36,6 +36,21 @@ class TestLivePageWiring(unittest.TestCase):
         self.assertIn('id="challenge"', html)
         self.assertNotIn("SKILL_TEXT", html + (LIVE / "live.js").read_text(encoding="utf-8"))
 
+    def test_every_worker_error_code_has_a_message(self):
+        worker = "".join((ROOT / "worker/src" / f).read_text(encoding="utf-8") for f in ("handler.js", "index.js"))
+        codes = set(re.findall(r'"(refused|[a-z]+_[a-z_]+)"', worker))
+        codes -= {"max_tokens", "not_found", "method_not_allowed"}
+        js = (LIVE / "live.js").read_text(encoding="utf-8")
+        errors = js[js.index("const ERRORS"):js.index("};", js.index("const ERRORS"))]
+        missing = sorted(c for c in codes if not re.search(rf"\b{c}:", errors))
+        self.assertGreater(len(codes), 8)
+        self.assertEqual(missing, [])
+
+    def test_privacy_note_names_the_host_the_page_calls(self):
+        html = (LIVE / "index.html").read_text(encoding="utf-8")
+        self.assertIn("Cloudflare Worker", html)
+        self.assertNotIn("prosecraft.dev server", html)
+
 
 @unittest.skipUnless(shutil.which("node"), "node is required to run site/live/live.js")
 class TestLivePageBehavior(unittest.TestCase):

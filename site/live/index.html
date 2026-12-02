@@ -118,7 +118,7 @@ a{color:var(--ink)}a:hover{color:var(--bad)}
 
   <section class="notes">
     <div><strong>What the check covers.</strong> It tests two rules: no em dash, and no sentence that opens with an adverbial. Rhythm, completeness and closings are habits Claude follows while it writes, and the check cannot test them, so read the result yourself. The check is a port of <span style="font-family:var(--mono);font-size:13px;white-space:nowrap">prose-filter.py</span> and matches it on 47 test texts.</div>
-    <div><strong>Privacy.</strong> The check runs in your browser and sends nothing. The Craft it button sends your text through a small prosecraft.dev server to Anthropic's API, which runs Claude Haiku. Neither this page nor that server stores your text. Each visitor gets a few runs a minute, and texts are capped at 20,000 characters.</div>
+    <div><strong>Privacy.</strong> The check runs in your browser and sends nothing. The Craft it button sends your text through a small Cloudflare Worker run by prosecraft.dev to Anthropic's API, which runs Claude Haiku. Neither this page nor that server stores your text. Each visitor gets a few runs a minute, and texts are capped at 20,000 characters.</div>
   </section>
 
   <footer>
