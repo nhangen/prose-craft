@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.4
 
+- Filter: flag non-question `what`/`whatever` openers, exempting direct questions and exclamations (#39).
 - Site: add prosecraft.dev/live, a public demo of the craft loop for visitors who cannot use the Claude artifact (#38).
 - Tooling: add `worker/`, the Cloudflare Worker behind the live demo (#38).
 
