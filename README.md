@@ -71,6 +71,24 @@ It does not check grammar, fragments, run-ons, structure or voice. Those live in
 
 An open-weights model fine-tuned against em dashes cut its dash rate from 80% to 9% on a held-out set of prompts. The skill alone lost two of three blind tests against unprompted model output, and a third ended in a tie. Treat Part 2 of the skill as a starting recipe.
 
+## Live demo
+
+[prosecraft.dev/live](https://prosecraft.dev/live/) rewrites pasted text with the skill and then runs the filter on the result, up to three rounds. It runs the same loop as the Claude artifact Prose Craft Live, which only its owner can run, because a public artifact's Claude calls work for nobody else.
+
+The page sends the text to a Cloudflare Worker in `worker/`. The Worker builds the prompt from `skills/prose-craft/SKILL.md`, calls Claude Haiku 5.5 with a key from a dedicated Anthropic workspace, and runs the filter between rounds. It accepts requests only from `https://prosecraft.dev`, needs a Cloudflare Turnstile token for every run, allows five runs a minute per IP and caps input at 20,000 characters. The workspace's monthly spend limit is the final backstop.
+
+Deploy from `worker/` after `npm install`:
+
+```bash
+npx wrangler deploy
+npx wrangler secret put ANTHROPIC_API_KEY
+npx wrangler secret put TURNSTILE_SECRET
+```
+
+The Worker answers `not_configured` without both secrets or its rate-limit binding, and the page reports that crafting is off.
+
+Set the workspace spend limit before you share the page. It is the only hard cap on spend: the origin check stops browsers but not scripts, and the per-IP limit is counted per Cloudflare location.
+
 ## Development
 
 ```bash

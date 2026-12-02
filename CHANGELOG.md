@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Site: add prosecraft.dev/live, a public demo of the craft loop for visitors who cannot use the Claude artifact (#38).
+- Tooling: add `worker/`, the Cloudflare Worker behind the live demo (#38).
+
 ## 0.1.3
 
 - Skill: add Marketing copy habit based on empirical study of 31 leading tech brands; headlines target ~6 words and at most 45 characters to preserve clean two-line hero wraps without stranded connectives; permits single noun fragments or active verbs while rejecting fragment triplets and empty intensifiers (#21 closing #20, #26 closing #25).
