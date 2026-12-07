@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "project": "prose-craft",
+  "experiment": "wide-prose-12",
+  "version": "2026-12-06",
+  "status": "archived",
+  "role": "historical-comparison-only",
+  "primary": false,
+  "vault_path": "custom/prose-craft/wide-prose-12/2026-12-06",
+  "manifest": "SHA256SUMS",
+  "manifest_sha256": "7f42429370358b027b40806d524bc16c93981b3deec6d5504144ccaa964585ea",
+  "adapter_path": "adapter/adapters.safetensors",
+  "adapter_sha256": "addf067d12013320dc6f3db751f280d32ed39dd999f3044cea5e75024610b2b5",
+  "adapter_config": "adapter/adapter_config.json",
+  "results_path": "evaluation/nate-study-results.json",
+  "base_model": "Gemma 4 26B QAT4 (exact four-shard MLX snapshot)",
+  "base_vault_path": "runtime/mlx/community/gemma-4-26b-qat-4bit/.revision-3a193958e07c8a7eb7fc09e2febfd82963d77f180d6edd38065e46909559462a",
+  "base_shard_checksums": "base-shards.json",
+  "prose_craft_revision": "fb4479e4e3323a4e8d97210630cdcdc78cc8c986",
+  "archive_notes": "REUSE.md",
+  "study_ticket": "https://github.com/nhangen/prose-craft/issues/52"
+}

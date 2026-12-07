@@ -104,3 +104,7 @@ Versions follow semver. The version lives in `.claude-plugin/plugin.json`, and e
 ## License
 
 MIT.
+
+## Archived experiments
+
+[Versioned Model Vault pointers and verification](docs/experiments/README.md).
